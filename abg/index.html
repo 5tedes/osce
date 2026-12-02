@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSCE St.3 ABG Feedback</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Roboto', Arial, sans-serif;
+    font-size: 11px;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    padding: 6px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    font-size: 12px;
+    font-weight: bold;
+    color: #f0c040;
+    text-align: center;
+    border-bottom: 1px solid #f0c040;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .domain {
+    background: #16213e;
+    border: 1px solid #0f3460;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .domain-header {
+    background: #0f3460;
+    padding: 5px 7px;
+    font-weight: bold;
+    font-size: 10px;
+    color: #f0c040;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    letter-spacing: 0.3px;
+  }
+
+  .domain-header:hover { background: #1a4a7a; }
+
+  .toggle-arrow { font-size: 9px; transition: transform 0.2s; }
+
+  .domain-body { display: none; padding: 5px 6px; }
+  .domain-body.open { display: block; }
+
+  .section-label {
+    font-size: 9px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 5px 0 3px 0;
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+
+  .label-pos { background: #1a3a1a; color: #6fcf6f; }
+  .label-neg { background: #3a1a1a; color: #cf6f6f; }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 2px 1px;
+    border-radius: 3px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+
+  .item:hover { background: #0f3460; }
+
+  .item input[type="checkbox"] {
+    margin-top: 1px;
+    accent-color: #f0c040;
+    cursor: pointer;
+    flex-shrink: 0;
+    width: 11px;
+    height: 11px;
+  }
+
+  .item label { cursor: pointer; font-size: 11px; color: #d0d0d0; }
+  .item.checked label { color: #f0c040; }
+
+  .output-section {
+    margin-top: 10px;
+    position: sticky;
+    bottom: 0;
+    background: #1a1a2e;
+    padding-top: 5px;
+    border-top: 1px solid #0f3460;
+  }
+
+  .output-label { font-size: 10px; font-weight: bold; color: #f0c040; margin-bottom: 4px; }
+
+  textarea {
+    width: 100%;
+    height: 90px;
+    background: #0a0a1a;
+    color: #e0e0e0;
+    border: 1px solid #0f3460;
+    border-radius: 4px;
+    font-size: 10px;
+    padding: 5px;
+    resize: vertical;
+    font-family: 'Roboto', Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  .btn-row { display: flex; gap: 5px; margin-top: 5px; }
+
+  button {
+    flex: 1;
+    padding: 5px 3px;
+    border: none;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-copy { background: #f0c040; color: #1a1a2e; }
+  .btn-copy:hover { background: #ffd060; }
+  .btn-clear { background: #3a1a1a; color: #cf6f6f; border: 1px solid #cf6f6f; }
+  .btn-clear:hover { background: #4a2a2a; }
+
+  .copied-msg { font-size: 9px; color: #6fcf6f; text-align: center; margin-top: 3px; height: 12px; }
+</style>
+</head>
+<body>
+
+<h1>OSCE St.3 · Arterial Blood Gas (ABG)</h1>
+
+<div id="domains"></div>
+
+<div class="output-section">
+  <div class="output-label">📋 Selected Feedback</div>
+  <textarea id="output" placeholder="Tick items above to build feedback… you can also type here"></textarea>
+  <div class="btn-row">
+    <button class="btn-copy" onclick="copyText()">Copy</button>
+    <button class="btn-clear" onclick="clearAll()">Clear All</button>
+  </div>
+  <div class="copied-msg" id="copied-msg"></div>
+</div>
+
+<script>
+const data = [
+  {
+    id: 1,
+    title: "1. Introduction & Preparation",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Checked the patient's name on the ID band",
+        "Checked for contraindications (local skin infection, grafts, AV fistula, forearm/wrist fracture, negative Allen's test)",
+        "Stated that an Allen's test would be performed",
+        "Gathered and prepared all equipment well (23G needle, heparinised syringe, cap, alcohol wipes, gauze/cotton wool, tape, gloves, sharps bin)",
+        "Washed hands before starting",
+        "Palpated the radial artery with index and middle fingers"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Remember to check the patient's name on the ID band",
+        "Try to name more contraindications (skin infection, grafts, AV fistula, forearm/wrist fracture, negative Allen's test)",
+        "Remember to state that you would perform an Allen's test",
+        "Gather all equipment before starting (needle, heparinised syringe, cap, wipes, gauze, tape, gloves, sharps bin)",
+        "Remember to wash hands before starting",
+        "Remember to palpate the radial artery with index and middle fingers to identify the site"
+      ]}
+    ]
+  },
+  {
+    id: 2,
+    title: "2. Procedure",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Wore gloves",
+        "Wiped the puncture area with an alcohol swab",
+        "Placed the sharps bin on the dominant side",
+        "Removed the needle cap and drew 1 ml of air into the syringe",
+        "Positioned the needle bevel upwards and proximally",
+        "Held the syringe like a pen",
+        "Palpated the artery with non-dominant index and middle fingers, distal to the puncture site",
+        "Warned the patient before puncture",
+        "Inserted the needle at a 30 degree angle"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Remember to put on gloves before the procedure",
+        "Remember to clean the puncture site with an alcohol swab",
+        "Place the sharps bin on your dominant side, within easy reach",
+        "Remember to remove the cap and draw 1 ml of air into the syringe",
+        "Remember the bevel should face upwards and proximally",
+        "Hold the syringe like a pen for better control",
+        "Palpate the artery with your non-dominant hand, distal to the puncture site",
+        "Remember to warn the patient before inserting the needle",
+        "Aim for a 30 degree insertion angle"
+      ]}
+    ]
+  },
+  {
+    id: 3,
+    title: "3. Aftercare & Disposal",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Applied cotton wool straight after needle removal and asked the patient to press for at least 5 minutes",
+        "Inserted the needle into the rubber cube and disposed of it safely in the sharps bin",
+        "Expelled excess air from the sample before capping",
+        "Rotated the syringe gently to prevent clotting",
+        "Washed hands at the end",
+        "Stated the puncture site would be reviewed for haematoma or other complications"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Apply cotton wool straight away and ask the patient to press for at least 5 minutes",
+        "Remember to insert the needle into the rubber cube before disposing in the sharps bin",
+        "Remember to expel excess air before capping the syringe",
+        "Remember to rotate the syringe gently to prevent clotting",
+        "Remember to wash hands at the end",
+        "Remember to say the site will be reviewed for haematoma or other complications"
+      ]}
+    ]
+  },
+  {
+    id: 4,
+    title: "4. Safety & Technique",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Safe sharps handling throughout",
+        "Maintained clean technique and did not contaminate the site",
+        "Logical, well-organised sequence",
+        "Calm, confident and careful approach",
+        "Good start for this stage of training"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Keep sharps handling safe at all times; never re-sheath the needle",
+        "Take care not to touch the cleaned site",
+        "Practise the order of steps to improve fluency",
+        "Slow down and work step by step",
+        "Practising on the manikin will help build confidence"
+      ]}
+    ]
+  }
+];
+
+const checked = {};
+
+function buildUI() {
+  const container = document.getElementById('domains');
+  data.forEach(domain => {
+    const div = document.createElement('div');
+    div.className = 'domain';
+
+    const header = document.createElement('div');
+    header.className = 'domain-header';
+    header.innerHTML = `<span>${domain.title}</span><span class="toggle-arrow">▼</span>`;
+    header.onclick = () => {
+      const body = div.querySelector('.domain-body');
+      const arrow = header.querySelector('.toggle-arrow');
+      body.classList.toggle('open');
+      arrow.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
+    };
+
+    const body = document.createElement('div');
+    body.className = 'domain-body';
+
+    domain.sections.forEach((section, si) => {
+      const secLabel = document.createElement('div');
+      secLabel.className = `section-label label-${section.type}`;
+      secLabel.textContent = section.label;
+      body.appendChild(secLabel);
+
+      section.items.forEach((itemText, ii) => {
+        const key = `${domain.id}-${si}-${ii}`;
+        checked[key] = false;
+
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'item';
+        itemDiv.id = `item-${key}`;
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = `cb-${key}`;
+        cb.onchange = () => {
+          checked[key] = cb.checked;
+          itemDiv.classList.toggle('checked', cb.checked);
+          updateOutput();
+        };
+
+        const lbl = document.createElement('label');
+        lbl.htmlFor = `cb-${key}`;
+        lbl.textContent = itemText;
+
+        itemDiv.appendChild(cb);
+        itemDiv.appendChild(lbl);
+        itemDiv.onclick = (e) => { if (e.target !== cb && e.target !== lbl) cb.click(); };
+        body.appendChild(itemDiv);
+      });
+    });
+
+    div.appendChild(header);
+    div.appendChild(body);
+    container.appendChild(div);
+  });
+}
+
+let lastGen = '';
+
+function generate() {
+  const lines = [];
+  data.forEach(domain => {
+    const domainLines = [];
+    domain.sections.forEach((section, si) => {
+      const sectionLines = [];
+      section.items.forEach((itemText, ii) => {
+        if (checked[`${domain.id}-${si}-${ii}`]) sectionLines.push(`• ${itemText}`);
+      });
+      if (sectionLines.length) {
+        if (domainLines.length) domainLines.push('');
+        sectionLines.forEach(l => domainLines.push(l));
+      }
+    });
+    if (domainLines.length) {
+      lines.push(domain.title.toUpperCase());
+      domainLines.forEach(l => lines.push(l));
+      lines.push('');
+    }
+  });
+  return lines.join('\n').trim();
+}
+
+function updateOutput() {
+  const ta = document.getElementById('output');
+  const cur = ta.value;
+  // keep anything typed after the generated block
+  const extra = (lastGen && cur.startsWith(lastGen)) ? cur.slice(lastGen.length) : (lastGen ? '' : cur);
+  lastGen = generate();
+  ta.value = lastGen + extra;
+}
+
+function copyText() {
+  const ta = document.getElementById('output');
+  if (!ta.value) return;
+  navigator.clipboard.writeText(ta.value).then(() => {
+    const msg = document.getElementById('copied-msg');
+    msg.textContent = '✓ Copied to clipboard!';
+    setTimeout(() => msg.textContent = '', 2000);
+  });
+}
+
+function clearAll() {
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.checked = false;
+    const key = cb.id.replace('cb-', '');
+    checked[key] = false;
+    document.getElementById(`item-${key}`).classList.remove('checked');
+  });
+  lastGen = '';
+  document.getElementById('output').value = '';
+}
+
+buildUI();
+</script>
+</body>
+</html>

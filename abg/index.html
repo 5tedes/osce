@@ -11,38 +11,38 @@
 
   body {
     font-family: 'Roboto', Arial, sans-serif;
-    font-size: 11px;
-    background: #1a1a2e;
-    color: #e0e0e0;
+    font-size: 13px;
+    background: #1e2b55;
+    color: #f0f4ff;
     padding: 6px;
     min-height: 100vh;
   }
 
   h1 {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: bold;
-    color: #f0c040;
+    color: #ffd24d;
     text-align: center;
-    border-bottom: 1px solid #f0c040;
+    border-bottom: 1px solid #ffd24d;
     padding-bottom: 4px;
     margin-bottom: 8px;
     letter-spacing: 0.5px;
   }
 
   .domain {
-    background: #16213e;
-    border: 1px solid #0f3460;
+    background: #2a3b72;
+    border: 1px solid #4a66b8;
     border-radius: 5px;
     margin-bottom: 8px;
     overflow: hidden;
   }
 
   .domain-header {
-    background: #0f3460;
-    padding: 5px 7px;
+    background: #3b57a8;
+    padding: 6px 8px;
     font-weight: bold;
-    font-size: 10px;
-    color: #f0c040;
+    font-size: 12px;
+    color: #ffd24d;
     cursor: pointer;
     display: flex;
     justify-content: space-between;
@@ -51,15 +51,15 @@
     letter-spacing: 0.3px;
   }
 
-  .domain-header:hover { background: #1a4a7a; }
+  .domain-header:hover { background: #4a68c0; }
 
-  .toggle-arrow { font-size: 9px; transition: transform 0.2s; }
+  .toggle-arrow { font-size: 11px; transition: transform 0.2s; }
 
   .domain-body { display: none; padding: 5px 6px; }
   .domain-body.open { display: block; }
 
   .section-label {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 0.8px;
@@ -68,8 +68,8 @@
     border-radius: 3px;
   }
 
-  .label-pos { background: #1a3a1a; color: #6fcf6f; }
-  .label-neg { background: #3a1a1a; color: #cf6f6f; }
+  .label-pos { background: #1f5234; color: #8ff0a8; }
+  .label-neg { background: #5e2a38; color: #ffa3b1; }
 
   .item {
     display: flex;
@@ -81,39 +81,39 @@
     line-height: 1.4;
   }
 
-  .item:hover { background: #0f3460; }
+  .item:hover { background: #3b57a8; }
 
   .item input[type="checkbox"] {
     margin-top: 1px;
-    accent-color: #f0c040;
+    accent-color: #ffd24d;
     cursor: pointer;
     flex-shrink: 0;
-    width: 11px;
-    height: 11px;
+    width: 14px;
+    height: 14px;
   }
 
-  .item label { cursor: pointer; font-size: 11px; color: #d0d0d0; }
-  .item.checked label { color: #f0c040; }
+  .item label { cursor: pointer; font-size: 13px; color: #eef2ff; }
+  .item.checked label { color: #ffd24d; font-weight: bold; }
 
   .output-section {
     margin-top: 10px;
     position: sticky;
     bottom: 0;
-    background: #1a1a2e;
+    background: #1e2b55;
     padding-top: 5px;
-    border-top: 1px solid #0f3460;
+    border-top: 1px solid #4a66b8;
   }
 
-  .output-label { font-size: 10px; font-weight: bold; color: #f0c040; margin-bottom: 4px; }
+  .output-label { font-size: 12px; font-weight: bold; color: #ffd24d; margin-bottom: 4px; }
 
   textarea {
     width: 100%;
-    height: 90px;
-    background: #0a0a1a;
-    color: #e0e0e0;
-    border: 1px solid #0f3460;
+    height: 110px;
+    background: #141d40;
+    color: #f0f4ff;
+    border: 1px solid #4a66b8;
     border-radius: 4px;
-    font-size: 10px;
+    font-size: 12px;
     padding: 5px;
     resize: vertical;
     font-family: 'Roboto', Arial, sans-serif;
@@ -124,21 +124,21 @@
 
   button {
     flex: 1;
-    padding: 5px 3px;
+    padding: 6px 3px;
     border: none;
     border-radius: 4px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: bold;
     cursor: pointer;
     letter-spacing: 0.3px;
   }
 
-  .btn-copy { background: #f0c040; color: #1a1a2e; }
-  .btn-copy:hover { background: #ffd060; }
-  .btn-clear { background: #3a1a1a; color: #cf6f6f; border: 1px solid #cf6f6f; }
-  .btn-clear:hover { background: #4a2a2a; }
+  .btn-copy { background: #ffd24d; color: #1e2b55; }
+  .btn-copy:hover { background: #ffe07a; }
+  .btn-clear { background: #5e2a38; color: #ffa3b1; border: 1px solid #ffa3b1; }
+  .btn-clear:hover { background: #733446; }
 
-  .copied-msg { font-size: 9px; color: #6fcf6f; text-align: center; margin-top: 3px; height: 12px; }
+  .copied-msg { font-size: 11px; color: #8ff0a8; text-align: center; margin-top: 3px; height: 12px; }
 </style>
 </head>
 <body>

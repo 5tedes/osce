@@ -95,6 +95,24 @@
   .item label { cursor: pointer; font-size: 13px; color: #eefcfb; }
   .item.checked label { color: #ff9f6b; font-weight: bold; }
 
+
+  .sub-toggle {
+    margin-top: 8px;
+    padding: 4px 6px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #ff9f6b;
+    border: 1px dashed #2f8a94;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    justify-content: space-between;
+  }
+  .sub-toggle:hover { background: #23707a; }
+  .sub-body { display: none; }
+  .sub-body.open { display: block; }
+
   .output-section {
     margin-top: 10px;
     position: sticky;
@@ -287,7 +305,105 @@ const data = [
   }
 ];
 
+const extra = {
+  1: { pos: [
+        "Warm, professional opening that put the patient at ease",
+        "Clear explanation in plain language, without jargon",
+        "Checked the patient was comfortable before and during the examination"
+      ], neg: [
+        "Opening felt rushed; slow down and build rapport first",
+        "Explanation was brief or unclear; say what you will do in simple words",
+        "Make sure the patient is covered when not being examined, to keep their dignity"
+      ]},
+  2: { pos: [
+        "Good first impression, with a clear observation from the end of the bed",
+        "Looked at the patient and the surroundings before touching",
+        "Handled the patient's hands and wrists gently"
+      ], neg: [
+        "Spend a little longer on inspection before moving to the pulse",
+        "Say what you see as you go, rather than staying silent",
+        "Time the pulse for long enough to judge rhythm properly"
+      ]},
+  3: { pos: [
+        "Systematic work from the face down to the neck",
+        "Positioned the patient well to see the neck",
+        "Careful, gentle technique at the neck"
+      ], neg: [
+        "Work in a set order so nothing is missed",
+        "Position the patient and the head properly before assessing the JVP",
+        "Take care with technique at the carotids and don't press on both sides at once"
+      ]},
+  4: { pos: [
+        "Good, organised approach to the chest",
+        "Confident use of the stethoscope",
+        "Put the stethoscope on the skin, not over clothing"
+      ], neg: [
+        "Learn the standard listening areas and keep to the same order each time",
+        "Say what you are listening for, and describe your findings aloud",
+        "Listen for long enough at each site, and keep the room quiet"
+      ]},
+  5: { pos: [
+        "Completed the examination with a sensible finish",
+        "Courteous close, thanking the patient"
+      ], neg: [
+        "Don't skip the final steps when time is short; practise pacing",
+        "Let the patient know the examination is finished and help them get dressed",
+        "Summarise your findings, or say what you would do next"
+      ]},
+  6: { pos: [
+        "Fluent, well-rehearsed routine",
+        "Good use of time; finished within the 10 minutes",
+        "Clear commentary that made the examination easy to follow"
+      ], neg: [
+        "Practise the whole sequence out loud until it flows without prompting",
+        "Time management: don't spend too long on early steps",
+        "Finish with a short summary and a suggestion for the next step"
+      ]},
+  7: { title: "7. Suggested Next Step", pos: [
+        "Sensible suggestion to complete with blood pressure and an ECG"
+      ], neg: [
+        "Close with a summary of findings and what further tests you'd suggest"
+      ]}
+};
+// domain 7 has no checklist items
+if (!data.find(d => d.id === 7)) data.push({ id: 7, title: extra[7].title, sections: [] });
+
 const checked = {};
+const domainBodies = [];
+
+function addItems(body, domainId, tag, type, items) {
+  const secLabel = document.createElement('div');
+  secLabel.className = `section-label label-${type}`;
+  secLabel.textContent = type === 'pos' ? '✓ Positive' : '✗ Improve';
+  body.appendChild(secLabel);
+
+  items.forEach((itemText, ii) => {
+    const key = `${domainId}-${tag}-${ii}`;
+    checked[key] = false;
+
+    const itemDiv = document.createElement('div');
+    itemDiv.className = 'item';
+    itemDiv.id = `item-${key}`;
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.id = `cb-${key}`;
+    cb.onchange = () => {
+      checked[key] = cb.checked;
+      itemDiv.classList.toggle('checked', cb.checked);
+      updateOutput();
+    };
+
+    const lbl = document.createElement('label');
+    lbl.htmlFor = `cb-${key}`;
+    lbl.textContent = itemText;
+
+    itemDiv.appendChild(cb);
+    itemDiv.appendChild(lbl);
+    itemDiv.onclick = (e) => { if (e.target !== cb && e.target !== lbl) cb.click(); };
+    body.appendChild(itemDiv);
+  });
+}
 
 function buildUI() {
   const container = document.getElementById('domains');
@@ -298,49 +414,44 @@ function buildUI() {
     const header = document.createElement('div');
     header.className = 'domain-header';
     header.innerHTML = `<span>${domain.title}</span><span class="toggle-arrow">▼</span>`;
-    header.onclick = () => {
-      const body = div.querySelector('.domain-body');
-      const arrow = header.querySelector('.toggle-arrow');
-      body.classList.toggle('open');
-      arrow.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
-    };
 
     const body = document.createElement('div');
     body.className = 'domain-body';
+    domainBodies.push({ body, header });
 
-    domain.sections.forEach((section, si) => {
-      const secLabel = document.createElement('div');
-      secLabel.className = `section-label label-${section.type}`;
-      secLabel.textContent = section.label;
-      body.appendChild(secLabel);
-
-      section.items.forEach((itemText, ii) => {
-        const key = `${domain.id}-${si}-${ii}`;
-        checked[key] = false;
-
-        const itemDiv = document.createElement('div');
-        itemDiv.className = 'item';
-        itemDiv.id = `item-${key}`;
-
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.id = `cb-${key}`;
-        cb.onchange = () => {
-          checked[key] = cb.checked;
-          itemDiv.classList.toggle('checked', cb.checked);
-          updateOutput();
-        };
-
-        const lbl = document.createElement('label');
-        lbl.htmlFor = `cb-${key}`;
-        lbl.textContent = itemText;
-
-        itemDiv.appendChild(cb);
-        itemDiv.appendChild(lbl);
-        itemDiv.onclick = (e) => { if (e.target !== cb && e.target !== lbl) cb.click(); };
-        body.appendChild(itemDiv);
+    header.onclick = () => {
+      const opening = !body.classList.contains('open');
+      domainBodies.forEach(d => {
+        d.body.classList.remove('open');
+        d.header.querySelector('.toggle-arrow').style.transform = '';
       });
-    });
+      if (opening) {
+        body.classList.add('open');
+        header.querySelector('.toggle-arrow').style.transform = 'rotate(180deg)';
+      }
+    };
+
+    // general comments first
+    const ex = extra[domain.id];
+    if (ex) {
+      addItems(body, domain.id, 'gp', 'pos', ex.pos);
+      addItems(body, domain.id, 'gn', 'neg', ex.neg);
+    }
+
+    // checklist comments tucked into a collapsible block
+    if (domain.sections.length) {
+      const sub = document.createElement('div');
+      sub.className = 'sub-toggle';
+      sub.innerHTML = '<span>Checklist items</span><span>▼</span>';
+      const subBody = document.createElement('div');
+      subBody.className = 'sub-body';
+      sub.onclick = () => subBody.classList.toggle('open');
+      domain.sections.forEach((section, si) => {
+        addItems(subBody, domain.id, `c${si}`, section.type, section.items);
+      });
+      body.appendChild(sub);
+      body.appendChild(subBody);
+    }
 
     div.appendChild(header);
     div.appendChild(body);
@@ -353,20 +464,20 @@ let lastGen = '';
 function generate() {
   const lines = [];
   data.forEach(domain => {
-    const domainLines = [];
-    domain.sections.forEach((section, si) => {
-      const sectionLines = [];
-      section.items.forEach((itemText, ii) => {
-        if (checked[`${domain.id}-${si}-${ii}`]) sectionLines.push(`• ${itemText}`);
-      });
-      if (sectionLines.length) {
-        if (domainLines.length) domainLines.push('');
-        sectionLines.forEach(l => domainLines.push(l));
-      }
+    const pos = [], neg = [];
+    const ex = extra[domain.id];
+    const grab = (tag, items, arr) => items.forEach((t, ii) => {
+      if (checked[`${domain.id}-${tag}-${ii}`]) arr.push(`• ${t}`);
     });
-    if (domainLines.length) {
+    if (ex) { grab('gp', ex.pos, pos); grab('gn', ex.neg, neg); }
+    domain.sections.forEach((section, si) => {
+      grab(`c${si}`, section.items, section.type === 'pos' ? pos : neg);
+    });
+    if (pos.length || neg.length) {
       lines.push(domain.title.toUpperCase());
-      domainLines.forEach(l => lines.push(l));
+      pos.forEach(l => lines.push(l));
+      if (pos.length && neg.length) lines.push('');
+      neg.forEach(l => lines.push(l));
       lines.push('');
     }
   });
@@ -376,10 +487,9 @@ function generate() {
 function updateOutput() {
   const ta = document.getElementById('output');
   const cur = ta.value;
-  // keep anything typed after the generated block
-  const extra = (lastGen && cur.startsWith(lastGen)) ? cur.slice(lastGen.length) : (lastGen ? '' : cur);
+  const extraText = (lastGen && cur.startsWith(lastGen)) ? cur.slice(lastGen.length) : (lastGen ? '' : cur);
   lastGen = generate();
-  ta.value = lastGen + extra;
+  ta.value = lastGen + extraText;
 }
 
 function copyText() {

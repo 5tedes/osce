@@ -96,22 +96,25 @@
   .item.checked label { color: #ffd24d; font-weight: bold; }
 
 
-  .sub-toggle {
-    margin-top: 8px;
-    padding: 4px 6px;
-    font-size: 12px;
+  .tabs { display: flex; gap: 4px; margin-bottom: 4px; }
+  .tab {
+    flex: 1;
+    padding: 6px 4px;
+    font-size: 13px;
     font-weight: bold;
-    color: #ffd24d;
-    border: 1px dashed #5b7bd6;
+    text-align: center;
+    color: #c4d3ff;
+    background: #0a1236;
+    border: 1px solid #5b7bd6;
     border-radius: 4px;
     cursor: pointer;
     user-select: none;
-    display: flex;
-    justify-content: space-between;
   }
-  .sub-toggle:hover { background: #2a46a0; }
-  .sub-body { display: none; }
-  .sub-body.open { display: block; }
+  .tab:hover { background: #2a46a0; }
+  .tab.active { background: #ffd24d; color: #0f1c4a; border-color: #ffd24d; }
+  .tab .badge { font-weight: normal; }
+  .panel { display: none; }
+  .panel.open { display: block; }
 
   .output-section {
     margin-top: 10px;
@@ -431,27 +434,39 @@ function buildUI() {
       }
     };
 
-    // general comments first
     const ex = extra[domain.id];
+    const hasChecklist = domain.sections.length > 0;
+
+    const checkPanel = document.createElement('div');
+    checkPanel.className = 'panel open';
+    domain.sections.forEach((section, si) => {
+      addItems(checkPanel, domain.id, `c${si}`, section.type, section.items);
+    });
+
+    const genPanel = document.createElement('div');
+    genPanel.className = 'panel' + (hasChecklist ? '' : ' open');
     if (ex) {
-      addItems(body, domain.id, 'gp', 'pos', ex.pos);
-      addItems(body, domain.id, 'gn', 'neg', ex.neg);
+      addItems(genPanel, domain.id, 'gp', 'pos', ex.pos);
+      addItems(genPanel, domain.id, 'gn', 'neg', ex.neg);
     }
 
-    // checklist comments tucked into a collapsible block
-    if (domain.sections.length) {
-      const sub = document.createElement('div');
-      sub.className = 'sub-toggle';
-      sub.innerHTML = '<span>Checklist items</span><span>▼</span>';
-      const subBody = document.createElement('div');
-      subBody.className = 'sub-body';
-      sub.onclick = () => subBody.classList.toggle('open');
-      domain.sections.forEach((section, si) => {
-        addItems(subBody, domain.id, `c${si}`, section.type, section.items);
-      });
-      body.appendChild(sub);
-      body.appendChild(subBody);
+    if (hasChecklist) {
+      const tabs = document.createElement('div');
+      tabs.className = 'tabs';
+      const t1 = document.createElement('div');
+      t1.className = 'tab active';
+      t1.innerHTML = 'Checklist <span class="badge" id="badge-c-' + domain.id + '"></span>';
+      const t2 = document.createElement('div');
+      t2.className = 'tab';
+      t2.innerHTML = 'General <span class="badge" id="badge-g-' + domain.id + '"></span>';
+      t1.onclick = () => { t1.classList.add('active'); t2.classList.remove('active'); checkPanel.classList.add('open'); genPanel.classList.remove('open'); };
+      t2.onclick = () => { t2.classList.add('active'); t1.classList.remove('active'); genPanel.classList.add('open'); checkPanel.classList.remove('open'); };
+      tabs.appendChild(t1);
+      tabs.appendChild(t2);
+      body.appendChild(tabs);
+      body.appendChild(checkPanel);
     }
+    body.appendChild(genPanel);
 
     div.appendChild(header);
     div.appendChild(body);
@@ -469,10 +484,10 @@ function generate() {
     const grab = (tag, items, arr) => items.forEach((t, ii) => {
       if (checked[`${domain.id}-${tag}-${ii}`]) arr.push(`• ${t}`);
     });
-    if (ex) { grab('gp', ex.pos, pos); grab('gn', ex.neg, neg); }
     domain.sections.forEach((section, si) => {
       grab(`c${si}`, section.items, section.type === 'pos' ? pos : neg);
     });
+    if (ex) { grab('gp', ex.pos, pos); grab('gn', ex.neg, neg); }
     if (pos.length || neg.length) {
       lines.push(domain.title.toUpperCase());
       pos.forEach(l => lines.push(l));
@@ -490,6 +505,23 @@ function updateOutput() {
   const extraText = (lastGen && cur.startsWith(lastGen)) ? cur.slice(lastGen.length) : (lastGen ? '' : cur);
   lastGen = generate();
   ta.value = lastGen + extraText;
+  updateBadges();
+}
+
+function updateBadges() {
+  data.forEach(domain => {
+    let c = 0, g = 0;
+    Object.keys(checked).forEach(k => {
+      if (!checked[k]) return;
+      const parts = k.split('-');
+      if (parts[0] !== String(domain.id)) return;
+      if (parts[1].startsWith('c')) c++; else g++;
+    });
+    const bc = document.getElementById('badge-c-' + domain.id);
+    const bg = document.getElementById('badge-g-' + domain.id);
+    if (bc) bc.textContent = c ? '(' + c + ')' : '';
+    if (bg) bg.textContent = g ? '(' + g + ')' : '';
+  });
 }
 
 function copyText() {
@@ -511,6 +543,7 @@ function clearAll() {
   });
   lastGen = '';
   document.getElementById('output').value = '';
+  updateBadges();
 }
 
 buildUI();

@@ -301,64 +301,45 @@ const data = [
 ];
 
 const extra = {
-  1: { pos: [
-        "Warm, professional opening that put the patient at ease",
-        "Clear explanation in plain language, without jargon",
-        "Checked the patient was comfortable before and during the examination"
-      ], neg: [
-        "Opening felt rushed; slow down and build rapport first",
-        "Explanation was brief or unclear; say what you will do in simple words",
-        "Make sure the patient is covered when not being examined, to keep their dignity"
-      ]},
-  2: { pos: [
-        "Good first impression, with a clear observation from the end of the bed",
-        "Looked at the patient and the surroundings before touching",
-        "Handled the patient's hands and wrists gently"
-      ], neg: [
-        "Spend a little longer on inspection before moving to the pulse",
-        "Say what you see as you go, rather than staying silent",
-        "Time the pulse for long enough to judge rhythm properly"
-      ]},
-  3: { pos: [
-        "Systematic work from the face down to the neck",
-        "Positioned the patient well to see the neck",
-        "Careful, gentle technique at the neck"
-      ], neg: [
-        "Work in a set order so nothing is missed",
-        "Position the patient and the head properly before assessing the JVP",
-        "Take care with technique at the carotids and don't press on both sides at once"
-      ]},
-  4: { pos: [
-        "Good, organised approach to the chest",
-        "Confident use of the stethoscope",
-        "Put the stethoscope on the skin, not over clothing"
-      ], neg: [
-        "Learn the standard listening areas and keep to the same order each time",
-        "Say what you are listening for, and describe your findings aloud",
-        "Listen for long enough at each site, and keep the room quiet"
-      ]},
-  5: { pos: [
-        "Completed the examination with a sensible finish",
-        "Courteous close, thanking the patient"
-      ], neg: [
-        "Don't skip the final steps when time is short; practise pacing",
-        "Let the patient know the examination is finished and help them get dressed",
-        "Summarise your findings, or say what you would do next"
-      ]},
-  6: { pos: [
-        "Fluent, well-rehearsed routine",
-        "Good use of time; finished within the 10 minutes",
-        "Clear commentary that made the examination easy to follow"
-      ], neg: [
-        "Practise the whole sequence out loud until it flows without prompting",
-        "Time management: don't spend too long on early steps",
-        "Finish with a short summary and a suggestion for the next step"
-      ]},
-  7: { title: "7. Suggested Next Step", pos: [
-        "Sensible suggestion to complete with blood pressure and an ECG"
-      ], neg: [
-        "Close with a summary of findings and what further tests you'd suggest"
-      ]}
+  1: { pos: [], neg: [
+        "Good start; slow down and build rapport before beginning",
+        "Clear explanation overall; use simpler words and check the patient understands",
+        "Polite manner; keep the patient covered when not being examined",
+        "Confident opening; explain each step before you do it",
+        "Good manner; keep checking the patient is comfortable"
+      ] },
+  2: { pos: [], neg: [
+        "Good observation; spend a little longer on inspection before moving to the pulse",
+        "Thorough looking; say what you see as you go rather than staying silent",
+        "Gentle handling; time the pulse for long enough to judge the rhythm",
+        "Good start; link each finding to what it could mean"
+      ] },
+  3: { pos: [], neg: [
+        "Good systematic start; keep to a set order so nothing is missed",
+        "Good positioning; check the head and neck position before assessing the JVP",
+        "Gentle technique; take care at the carotids and don't press on both sides at once",
+        "Good explanation; say what you are looking for in the neck"
+      ] },
+  4: { pos: [], neg: [
+        "Confident stethoscope use; learn the standard listening areas and keep to the same order each time",
+        "Good technique; say what you are listening for and describe your findings aloud",
+        "Well organised; listen long enough at each site and keep the room quiet",
+        "Good approach; place the stethoscope on the skin, not over clothing"
+      ] },
+  5: { pos: [], neg: [
+        "Good finish; don't skip the final steps when time is short",
+        "Polite close; tell the patient the examination is finished and help them get dressed",
+        "Good effort; end with a short summary of your findings"
+      ] },
+  6: { pos: [], neg: [
+        "Good flow; practise the whole sequence out loud until it is fluent without prompting",
+        "Well timed; avoid spending too long on the early steps",
+        "Clear commentary; finish with a summary and a suggested next step"
+      ] },
+  7: { pos: [], neg: [
+        "Sensible plan; close with a summary of findings and what further tests you would suggest",
+        "Good idea to suggest blood pressure and an ECG; explain why each would help"
+      ], title: "7. Suggested Next Step" }
 };
 // domain 7 has no checklist items
 if (!data.find(d => d.id === 7)) data.push({ id: 7, title: extra[7].title, sections: [] });
@@ -441,7 +422,7 @@ function buildUI() {
     if (ex) {
       const gh = document.createElement('div');
       gh.className = 'gen-heading';
-      gh.textContent = 'General feedback';
+      gh.textContent = 'General improvement';
       body.appendChild(gh);
       addGeneral(body, domain.id, 'gp', ex.pos);
       addGeneral(body, domain.id, 'gn', ex.neg);

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSCE St.4 CVS Feedback</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Roboto', Arial, sans-serif;
+    font-size: 13px;
+    background: #1e2b55;
+    color: #f0f4ff;
+    padding: 6px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffd24d;
+    text-align: center;
+    border-bottom: 1px solid #ffd24d;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .domain {
+    background: #2a3b72;
+    border: 1px solid #4a66b8;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .domain-header {
+    background: #3b57a8;
+    padding: 6px 8px;
+    font-weight: bold;
+    font-size: 12px;
+    color: #ffd24d;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    letter-spacing: 0.3px;
+  }
+
+  .domain-header:hover { background: #4a68c0; }
+
+  .toggle-arrow { font-size: 11px; transition: transform 0.2s; }
+
+  .domain-body { display: none; padding: 5px 6px; }
+  .domain-body.open { display: block; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 5px 0 3px 0;
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+
+  .label-pos { background: #1f5234; color: #8ff0a8; }
+  .label-neg { background: #5e2a38; color: #ffa3b1; }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 2px 1px;
+    border-radius: 3px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+
+  .item:hover { background: #3b57a8; }
+
+  .item input[type="checkbox"] {
+    margin-top: 1px;
+    accent-color: #ffd24d;
+    cursor: pointer;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  .item label { cursor: pointer; font-size: 13px; color: #eef2ff; }
+  .item.checked label { color: #ffd24d; font-weight: bold; }
+
+  .output-section {
+    margin-top: 10px;
+    position: sticky;
+    bottom: 0;
+    background: #1e2b55;
+    padding-top: 5px;
+    border-top: 1px solid #4a66b8;
+  }
+
+  .output-label { font-size: 12px; font-weight: bold; color: #ffd24d; margin-bottom: 4px; }
+
+  textarea {
+    width: 100%;
+    height: 110px;
+    background: #141d40;
+    color: #f0f4ff;
+    border: 1px solid #4a66b8;
+    border-radius: 4px;
+    font-size: 12px;
+    padding: 5px;
+    resize: vertical;
+    font-family: 'Roboto', Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  .btn-row { display: flex; gap: 5px; margin-top: 5px; }
+
+  button {
+    flex: 1;
+    padding: 6px 3px;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-copy { background: #ffd24d; color: #1e2b55; }
+  .btn-copy:hover { background: #ffe07a; }
+  .btn-clear { background: #5e2a38; color: #ffa3b1; border: 1px solid #ffa3b1; }
+  .btn-clear:hover { background: #733446; }
+
+  .copied-msg { font-size: 11px; color: #8ff0a8; text-align: center; margin-top: 3px; height: 12px; }
+</style>
+</head>
+<body>
+
+<h1>OSCE St.4 · Cardiovascular Exam (CVS)</h1>
+
+<div id="domains"></div>
+
+<div class="output-section">
+  <div class="output-label">📋 Selected Feedback</div>
+  <textarea id="output" placeholder="Tick items above to build feedback… you can also type here"></textarea>
+  <div class="btn-row">
+    <button class="btn-copy" onclick="copyText()">Copy</button>
+    <button class="btn-clear" onclick="clearAll()">Clear All</button>
+  </div>
+  <div class="copied-msg" id="copied-msg"></div>
+</div>
+
+<script>
+const data = [
+  {
+    id: 1,
+    title: "1. Introduction & Preparation",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Introduced self with full name and role",
+        "Checked the patient's name and date of birth",
+        "Explained the examination clearly and obtained consent",
+        "Offered a chaperone",
+        "Washed hands before the examination",
+        "Positioned the patient correctly, chest exposed at 45 degrees"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Remember to introduce yourself with your full name and role",
+        "Remember to check the patient's name and date of birth",
+        "Explain what you will do and ask for consent before starting",
+        "Remember to offer a chaperone",
+        "Remember to wash your hands before starting",
+        "Position the patient at 45 degrees with the chest exposed"
+      ]}
+    ]
+  },
+  {
+    id: 2,
+    title: "2. General Inspection & Hands",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Commented on the environment from the end of the bed (medication, monitors, oxygen)",
+        "Commented on the patient (well or unwell, breathless, BMI)",
+        "Described the hands well (peripheral cyanosis, tar stains, clubbing, palmar erythema, Osler nodes, Janeway lesions, temperature)",
+        "Described the nails (splinter haemorrhages, clubbing, capillary refill)",
+        "Palpated both radial pulses",
+        "Described pulse rate, rhythm, volume and character",
+        "Stated that blood pressure would be measured"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Start with the end of the bed and comment on the environment (medication, monitors, oxygen)",
+        "Comment on the patient: well or unwell, breathless, BMI",
+        "Describe more signs in the hands (cyanosis, tar stains, clubbing, palmar erythema, Osler nodes, Janeway lesions, temperature)",
+        "Remember the nails: splinter haemorrhages, clubbing, capillary refill",
+        "Palpate both radial pulses",
+        "Describe the pulse: rate, rhythm, volume and character",
+        "Remember to say you would measure blood pressure"
+      ]}
+    ]
+  },
+  {
+    id: 3,
+    title: "3. Face, JVP & Carotids",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Inspected the face well (malar flush, xanthelasmata, conjunctival pallor, corneal arcus)",
+        "Looked for central cyanosis under the tongue and checked dental hygiene",
+        "Mentioned high arched palate (Marfan's syndrome)",
+        "Assessed the JVP",
+        "Palpated the carotid pulse",
+        "Auscultated the carotids"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Examine more of the face: malar flush, xanthelasmata, conjunctival pallor, corneal arcus",
+        "Remember to check under the tongue for central cyanosis and dental hygiene",
+        "Remember the high arched palate (Marfan's syndrome)",
+        "Remember to assess the JVP",
+        "Remember to palpate the carotid pulse",
+        "Remember to auscultate the carotids"
+      ]}
+    ]
+  },
+  {
+    id: 4,
+    title: "4. Precordium",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Inspected the precordium for scars, visible apex beat and pacemaker",
+        "Palpated the apex beat, heaves and thrills",
+        "Auscultated the mitral area with the diaphragm (supine) and the bell (left side)",
+        "Auscultated the tricuspid area with the diaphragm",
+        "Auscultated the pulmonary area with the diaphragm",
+        "Auscultated the aortic area supine, then sitting leaning forward"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Inspect the chest for scars, visible apex beat and pacemaker",
+        "Palpate for the apex beat, heaves and thrills (all three)",
+        "Listen at the mitral area with the diaphragm (supine) and the bell (patient on left side)",
+        "Remember to listen over the tricuspid area",
+        "Remember to listen over the pulmonary area",
+        "Listen at the aortic area supine, then sitting leaning forward"
+      ]}
+    ]
+  },
+  {
+    id: 5,
+    title: "5. Chest, Ankles & Closing",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Auscultated the lung bases posteriorly",
+        "Checked the ankles for pitting oedema",
+        "Washed hands after the examination",
+        "Thanked the patient and left them comfortable"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Remember to listen to the lung bases at the back",
+        "Remember to check the ankles for pitting oedema",
+        "Remember to wash your hands after the examination",
+        "Thank the patient and leave them comfortable"
+      ]}
+    ]
+  },
+  {
+    id: 6,
+    title: "6. Overall Approach",
+    sections: [
+      { label: "✓ Positive", type: "pos", items: [
+        "Systematic, logical order throughout",
+        "Explained actions and findings clearly as you went",
+        "Gentle, respectful handling of the patient",
+        "Calm, confident approach"
+      ]},
+      { label: "✗ Improve", type: "neg", items: [
+        "Practise a fixed order: hands, face, neck, precordium, back, ankles",
+        "Say your findings out loud as you examine",
+        "Be gentle and keep the patient comfortable and covered",
+        "Slow down and work step by step"
+      ]}
+    ]
+  }
+];
+
+const checked = {};
+
+function buildUI() {
+  const container = document.getElementById('domains');
+  data.forEach(domain => {
+    const div = document.createElement('div');
+    div.className = 'domain';
+
+    const header = document.createElement('div');
+    header.className = 'domain-header';
+    header.innerHTML = `<span>${domain.title}</span><span class="toggle-arrow">▼</span>`;
+    header.onclick = () => {
+      const body = div.querySelector('.domain-body');
+      const arrow = header.querySelector('.toggle-arrow');
+      body.classList.toggle('open');
+      arrow.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
+    };
+
+    const body = document.createElement('div');
+    body.className = 'domain-body';
+
+    domain.sections.forEach((section, si) => {
+      const secLabel = document.createElement('div');
+      secLabel.className = `section-label label-${section.type}`;
+      secLabel.textContent = section.label;
+      body.appendChild(secLabel);
+
+      section.items.forEach((itemText, ii) => {
+        const key = `${domain.id}-${si}-${ii}`;
+        checked[key] = false;
+
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'item';
+        itemDiv.id = `item-${key}`;
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = `cb-${key}`;
+        cb.onchange = () => {
+          checked[key] = cb.checked;
+          itemDiv.classList.toggle('checked', cb.checked);
+          updateOutput();
+        };
+
+        const lbl = document.createElement('label');
+        lbl.htmlFor = `cb-${key}`;
+        lbl.textContent = itemText;
+
+        itemDiv.appendChild(cb);
+        itemDiv.appendChild(lbl);
+        itemDiv.onclick = (e) => { if (e.target !== cb && e.target !== lbl) cb.click(); };
+        body.appendChild(itemDiv);
+      });
+    });
+
+    div.appendChild(header);
+    div.appendChild(body);
+    container.appendChild(div);
+  });
+}
+
+let lastGen = '';
+
+function generate() {
+  const lines = [];
+  data.forEach(domain => {
+    const domainLines = [];
+    domain.sections.forEach((section, si) => {
+      const sectionLines = [];
+      section.items.forEach((itemText, ii) => {
+        if (checked[`${domain.id}-${si}-${ii}`]) sectionLines.push(`• ${itemText}`);
+      });
+      if (sectionLines.length) {
+        if (domainLines.length) domainLines.push('');
+        sectionLines.forEach(l => domainLines.push(l));
+      }
+    });
+    if (domainLines.length) {
+      lines.push(domain.title.toUpperCase());
+      domainLines.forEach(l => lines.push(l));
+      lines.push('');
+    }
+  });
+  return lines.join('\n').trim();
+}
+
+function updateOutput() {
+  const ta = document.getElementById('output');
+  const cur = ta.value;
+  // keep anything typed after the generated block
+  const extra = (lastGen && cur.startsWith(lastGen)) ? cur.slice(lastGen.length) : (lastGen ? '' : cur);
+  lastGen = generate();
+  ta.value = lastGen + extra;
+}
+
+function copyText() {
+  const ta = document.getElementById('output');
+  if (!ta.value) return;
+  navigator.clipboard.writeText(ta.value).then(() => {
+    const msg = document.getElementById('copied-msg');
+    msg.textContent = '✓ Copied to clipboard!';
+    setTimeout(() => msg.textContent = '', 2000);
+  });
+}
+
+function clearAll() {
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.checked = false;
+    const key = cb.id.replace('cb-', '');
+    checked[key] = false;
+    document.getElementById(`item-${key}`).classList.remove('checked');
+  });
+  lastGen = '';
+  document.getElementById('output').value = '';
+}
+
+buildUI();
+</script>
+</body>
+</html>

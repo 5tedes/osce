@@ -96,25 +96,17 @@
   .item.checked label { color: #ffd24d; font-weight: bold; }
 
 
-  .tabs { display: flex; gap: 4px; margin-bottom: 4px; }
-  .tab {
-    flex: 1;
-    padding: 6px 4px;
-    font-size: 13px;
+  .gen-heading {
+    font-size: 11px;
     font-weight: bold;
-    text-align: center;
-    color: #c4d3ff;
-    background: #0a1236;
-    border: 1px solid #5b7bd6;
-    border-radius: 4px;
-    cursor: pointer;
-    user-select: none;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 10px 0 3px 0;
+    padding: 3px 4px;
+    border-radius: 3px;
+    background: #ffd24d;
+    color: #0f1c4a;
   }
-  .tab:hover { background: #2a46a0; }
-  .tab.active { background: #ffd24d; color: #0f1c4a; border-color: #ffd24d; }
-  .tab .badge { font-weight: normal; }
-  .panel { display: none; }
-  .panel.open { display: block; }
 
   .output-section {
     margin-top: 10px;
@@ -374,11 +366,15 @@ if (!data.find(d => d.id === 7)) data.push({ id: 7, title: extra[7].title, secti
 const checked = {};
 const domainBodies = [];
 
+function addGeneral(body, domainId, tag, items) { addItems(body, domainId, tag, null, items); }
+
 function addItems(body, domainId, tag, type, items) {
-  const secLabel = document.createElement('div');
-  secLabel.className = `section-label label-${type}`;
-  secLabel.textContent = type === 'pos' ? '✓ Positive' : '✗ Improve';
-  body.appendChild(secLabel);
+  if (type) {
+    const secLabel = document.createElement('div');
+    secLabel.className = `section-label label-${type}`;
+    secLabel.textContent = type === 'pos' ? '✓ Positive' : '✗ Improve';
+    body.appendChild(secLabel);
+  }
 
   items.forEach((itemText, ii) => {
     const key = `${domainId}-${tag}-${ii}`;
@@ -435,38 +431,21 @@ function buildUI() {
     };
 
     const ex = extra[domain.id];
-    const hasChecklist = domain.sections.length > 0;
 
-    const checkPanel = document.createElement('div');
-    checkPanel.className = 'panel open';
+    // 1 & 2: checklist positive and improve comments
     domain.sections.forEach((section, si) => {
-      addItems(checkPanel, domain.id, `c${si}`, section.type, section.items);
+      addItems(body, domain.id, `c${si}`, section.type, section.items);
     });
 
-    const genPanel = document.createElement('div');
-    genPanel.className = 'panel' + (hasChecklist ? '' : ' open');
+    // 3: general feedback (positive and improve)
     if (ex) {
-      addItems(genPanel, domain.id, 'gp', 'pos', ex.pos);
-      addItems(genPanel, domain.id, 'gn', 'neg', ex.neg);
+      const gh = document.createElement('div');
+      gh.className = 'gen-heading';
+      gh.textContent = 'General feedback';
+      body.appendChild(gh);
+      addGeneral(body, domain.id, 'gp', ex.pos);
+      addGeneral(body, domain.id, 'gn', ex.neg);
     }
-
-    if (hasChecklist) {
-      const tabs = document.createElement('div');
-      tabs.className = 'tabs';
-      const t1 = document.createElement('div');
-      t1.className = 'tab active';
-      t1.innerHTML = 'Checklist <span class="badge" id="badge-c-' + domain.id + '"></span>';
-      const t2 = document.createElement('div');
-      t2.className = 'tab';
-      t2.innerHTML = 'General <span class="badge" id="badge-g-' + domain.id + '"></span>';
-      t1.onclick = () => { t1.classList.add('active'); t2.classList.remove('active'); checkPanel.classList.add('open'); genPanel.classList.remove('open'); };
-      t2.onclick = () => { t2.classList.add('active'); t1.classList.remove('active'); genPanel.classList.add('open'); checkPanel.classList.remove('open'); };
-      tabs.appendChild(t1);
-      tabs.appendChild(t2);
-      body.appendChild(tabs);
-      body.appendChild(checkPanel);
-    }
-    body.appendChild(genPanel);
 
     div.appendChild(header);
     div.appendChild(body);
@@ -505,23 +484,6 @@ function updateOutput() {
   const extraText = (lastGen && cur.startsWith(lastGen)) ? cur.slice(lastGen.length) : (lastGen ? '' : cur);
   lastGen = generate();
   ta.value = lastGen + extraText;
-  updateBadges();
-}
-
-function updateBadges() {
-  data.forEach(domain => {
-    let c = 0, g = 0;
-    Object.keys(checked).forEach(k => {
-      if (!checked[k]) return;
-      const parts = k.split('-');
-      if (parts[0] !== String(domain.id)) return;
-      if (parts[1].startsWith('c')) c++; else g++;
-    });
-    const bc = document.getElementById('badge-c-' + domain.id);
-    const bg = document.getElementById('badge-g-' + domain.id);
-    if (bc) bc.textContent = c ? '(' + c + ')' : '';
-    if (bg) bg.textContent = g ? '(' + g + ')' : '';
-  });
 }
 
 function copyText() {
@@ -543,7 +505,6 @@ function clearAll() {
   });
   lastGen = '';
   document.getElementById('output').value = '';
-  updateBadges();
 }
 
 buildUI();

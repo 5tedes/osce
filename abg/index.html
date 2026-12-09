@@ -11,9 +11,9 @@
 
   body {
     font-family: 'Roboto', Arial, sans-serif;
-    font-size: 13px;
-    background: #1e2b55;
-    color: #f0f4ff;
+    font-size: 14px;
+    background: #0f1c4a;
+    color: #ffffff;
     padding: 6px;
     min-height: 100vh;
   }
@@ -30,15 +30,15 @@
   }
 
   .domain {
-    background: #2a3b72;
-    border: 1px solid #4a66b8;
+    background: #172a66;
+    border: 1px solid #5b7bd6;
     border-radius: 5px;
     margin-bottom: 8px;
     overflow: hidden;
   }
 
   .domain-header {
-    background: #3b57a8;
+    background: #2a46a0;
     padding: 6px 8px;
     font-weight: bold;
     font-size: 12px;
@@ -51,7 +51,7 @@
     letter-spacing: 0.3px;
   }
 
-  .domain-header:hover { background: #4a68c0; }
+  .domain-header:hover { background: #3a5ac0; }
 
   .toggle-arrow { font-size: 11px; transition: transform 0.2s; }
 
@@ -68,20 +68,20 @@
     border-radius: 3px;
   }
 
-  .label-pos { background: #1f5234; color: #8ff0a8; }
-  .label-neg { background: #5e2a38; color: #ffa3b1; }
+  .label-pos { background: #0d5a8f; color: #c4e8ff; }
+  .label-neg { background: #7a2a4a; color: #ffc2d6; }
 
   .item {
     display: flex;
     align-items: flex-start;
     gap: 5px;
-    padding: 2px 1px;
+    padding: 4px 2px;
     border-radius: 3px;
     cursor: pointer;
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
-  .item:hover { background: #3b57a8; }
+  .item:hover { background: #2a46a0; }
 
   .item input[type="checkbox"] {
     margin-top: 1px;
@@ -92,16 +92,16 @@
     height: 14px;
   }
 
-  .item label { cursor: pointer; font-size: 13px; color: #eef2ff; }
+  .item label { cursor: pointer; font-size: 14px; color: #ffffff; line-height: 1.45; }
   .item.checked label { color: #ffd24d; font-weight: bold; }
 
   .output-section {
     margin-top: 10px;
     position: sticky;
     bottom: 0;
-    background: #1e2b55;
+    background: #0f1c4a;
     padding-top: 5px;
-    border-top: 1px solid #4a66b8;
+    border-top: 1px solid #5b7bd6;
   }
 
   .output-label { font-size: 12px; font-weight: bold; color: #ffd24d; margin-bottom: 4px; }
@@ -109,9 +109,9 @@
   textarea {
     width: 100%;
     height: 110px;
-    background: #141d40;
-    color: #f0f4ff;
-    border: 1px solid #4a66b8;
+    background: #0a1236;
+    color: #ffffff;
+    border: 1px solid #5b7bd6;
     border-radius: 4px;
     font-size: 12px;
     padding: 5px;
@@ -133,12 +133,12 @@
     letter-spacing: 0.3px;
   }
 
-  .btn-copy { background: #ffd24d; color: #1e2b55; }
+  .btn-copy { background: #ffd24d; color: #0f1c4a; }
   .btn-copy:hover { background: #ffe07a; }
-  .btn-clear { background: #5e2a38; color: #ffa3b1; border: 1px solid #ffa3b1; }
-  .btn-clear:hover { background: #733446; }
+  .btn-clear { background: #7a2a4a; color: #ffc2d6; border: 1px solid #ffc2d6; }
+  .btn-clear:hover { background: #913a5d; }
 
-  .copied-msg { font-size: 11px; color: #8ff0a8; text-align: center; margin-top: 3px; height: 12px; }
+  .copied-msg { font-size: 11px; color: #c4e8ff; text-align: center; margin-top: 3px; height: 12px; }
 </style>
 </head>
 <body>
